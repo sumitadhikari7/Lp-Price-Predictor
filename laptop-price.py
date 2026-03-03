@@ -26,3 +26,27 @@ def get_user_input():
     print("\nAvailable Companies: ")
     for i, comp in enumerate(companies):
         print(f"{i+1}. {comp}")
+    
+    comp_choice = int(input("Enter Selected Number: "))
+    selected_company = companies[comp_choice -1]
+    data[f"Company_{selected_company}"] = 1
+
+    # Type
+    types = [col.replace("TypeName_", "") for col in model_columns if col.startswith("TypeName_")]
+    print("\nAvailable Types")
+    for i, t in enumerate(types):
+        print(f"{i+1}. {t}")
+    
+    type_choice = int(input("Enter Selected Number: "))
+    selected_type = types[type_choice-1]
+    data[f"TypeName_{selected_type}"] = 1
+
+    # Enter Operating System
+    os_list = [col.replace("OpSys_", "") for col in model_columns if col.startswith("OpSys_")]
+    print("\nAvailable OS: ")
+    for i, os in enumerate(os_list):
+        print(f"{i+1}. {os}")
+    
+    os_choice = int(input("Enter Selected Number: "))
+    selected_os = os_list[os_choice-1]
+    data[f"OpSys_{selected_os}"] = 1
