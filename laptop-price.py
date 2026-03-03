@@ -6,7 +6,14 @@ from joblib import load
 # Load the trained model
 model = load("laptop_price_predictor_rf.pkl")
 model_columns = load("model-columns.pkl")
-data = pd.DataFrame(columns=model_columns)
+data = pd.DataFrame(0, index=[0], columns=model_columns) 
+"""
+0 → every cell in the DataFrame is initialized with the value 0.
+index=[0] → the DataFrame has one row, with index 0.
+"""
+
+data[['Inches','Weight', 'ppi']] = data[['Inches','Weight', 'ppi']].astype(float)
+
 data.loc[0] = 0
 
 
@@ -25,7 +32,7 @@ data.at[0, 'ppi'] = np.sqrt(data.at[0,'X_res']**2 + data.at[0,'Y_res']**2)/data.
 # Categorical Inputs
 
 def choose_option(prefix):
-    options = [col.replace[prefix+"_", ""] for col in model_columns if col.startswith(prefix+"_")]
+    options = [col.replace(prefix+"_", "") for col in model_columns if col.startswith(prefix+"_")]
     print(f"Available {prefix}: \n")
     for i, opt in enumerate(options):
         print(f"{i+1}. {opt}")
@@ -40,3 +47,6 @@ choose_option("OpSys")
 choose_option("Cpu_Brand")
 choose_option("Gpu_Brand")
 
+prediction_log = model.predict(data)[0]
+prediction_real = np.exp(prediction_log)
+print(f"\nPredicted Laptop Price: €{prediction_real:.2f}")
