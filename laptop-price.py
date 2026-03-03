@@ -3,7 +3,7 @@ import pandas as pd
 from joblib import load
 
 # Load the trained model and columns
-model = load("laptop_price_predictor_rf.pkl")
+model = load("laptop_price_predictor_lr.pkl")
 model_columns = load("model-columns.pkl")
 
 # Initialize input dataframe with 0s
@@ -42,6 +42,5 @@ choose_option("Cpu_Brand")
 choose_option("Gpu_Brand")
 
 # Prediction
-prediction_log = model.predict(data)[0]
-prediction_real = np.exp(prediction_log)  # convert log-price to real price
-print(f"\nPredicted Laptop Price: €{prediction_real:.2f}")
+prediction = model.predict(data)[0]
+print(f"\nPredicted Laptop Price: €{prediction:.2f}")
