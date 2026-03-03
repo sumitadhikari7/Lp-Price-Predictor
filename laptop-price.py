@@ -6,47 +6,17 @@ from joblib import load
 # Load the trained model
 model = load("laptop_price_predictor_rf.pkl")
 model_columns = load("model-columns.pkl")
+data = pd.DataFrame(columns=model_columns)
+data.loc[0] = 0
 
-def get_user_input():
 
-    data={}
-
-    print("\nEnter Laptop Specs: \n")
-
-    data["Inches"] = float(input("Screen Size (Inches): "))
-    data["Ram"] = int(input("RAM (GB): "))
-    data["Weight"] = float(input("Weight (kg): "))
-
-    for col in model_columns:
-        if col not in data:
-            data[col] = 0
-
-     # Company
-    companies = [col.replace("Company_", "") for col in model_columns if col.startswith("Company_")]
-    print("\nAvailable Companies: ")
-    for i, comp in enumerate(companies):
-        print(f"{i+1}. {comp}")
-    
-    comp_choice = int(input("Enter Selected Number: "))
-    selected_company = companies[comp_choice -1]
-    data[f"Company_{selected_company}"] = 1
-
-    # Type
-    types = [col.replace("TypeName_", "") for col in model_columns if col.startswith("TypeName_")]
-    print("\nAvailable Types")
-    for i, t in enumerate(types):
-        print(f"{i+1}. {t}")
-    
-    type_choice = int(input("Enter Selected Number: "))
-    selected_type = types[type_choice-1]
-    data[f"TypeName_{selected_type}"] = 1
-
-    # Enter Operating System
-    os_list = [col.replace("OpSys_", "") for col in model_columns if col.startswith("OpSys_")]
-    print("\nAvailable OS: ")
-    for i, os in enumerate(os_list):
-        print(f"{i+1}. {os}")
-    
-    os_choice = int(input("Enter Selected Number: "))
-    selected_os = os_list[os_choice-1]
-    data[f"OpSys_{selected_os}"] = 1
+data.at[0, 'Inches'] = float(input("Enter screen size (in inches, e.g., 15.6): "))
+data.at[0, 'Ram'] = int(input("Enter RAM size (GB): "))
+data.at[0, 'Weight'] = float(input("Enter weight (kg, e.g., 2.5): "))
+data.at[0, 'SSD'] = int(input("Enter SSD size (GB): "))
+data.at[0, 'HDD'] = int(input("Enter HDD size (GB, 0 if none): "))
+data.at[0, 'Touchscreen'] = int(input("Touchscreen? 1 for Yes, 0 for No: "))
+data.at[0, 'Ips'] = int(input("IPS Panel? 1 for Yes, 0 for No: "))
+data.at[0, 'X_res'] = int(input("Enter X resolution (pixels, e.g., 1920): "))
+data.at[0, 'Y_res'] = int(input("Enter Y resolution (pixels, e.g., 1080): "))
+data.at[0, 'ppi'] = np.sqrt(data.at[0,'X_res']**2 + data.at[0,'Y_res']**2)/data.at[0,'Inches']
