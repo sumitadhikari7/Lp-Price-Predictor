@@ -16,9 +16,13 @@ def get_user_input():
     data["Inches"] = float(input("Screen Size (Inches): "))
     data["Ram"] = int(input("RAM (GB): "))
     data["Weight"] = float(input("Weight (kg): "))
-    data["Touchscreen"] = int(input("Touchscreen (1 = Yes, 0 = No): "))
-    data["Ips"] = int(input("IPS Display (1 = Yes, 0 = No): "))
-    data["ppi"] = float(input("PPI: "))
-    data["HDD"] = int(input("HDD (GB): "))
-    data["SSD"] = int(input("SSD (GB): "))
 
+    for col in model_columns:
+        if col not in data:
+            data[col] = 0
+
+     # Company
+    companies = [col.replace("Company_", "") for col in model_columns if col.startswith("Company_")]
+    print("\nAvailable Companies: ")
+    for i, comp in enumerate(companies):
+        print(f"{i+1}. {comp}")
