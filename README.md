@@ -24,3 +24,9 @@ The dataset contains 1303 laptops with features such as:
 The goal is to predict `Price_euros` from these features.
 
 ---
+
+## Models Implemented
+
+We built and evaluated **two regression models**:
+
+---
