@@ -106,3 +106,14 @@ Most laptops fall between €600–€1500, making extreme low-end predictions d
 - Saved `model_columns.pkl` to ensure feature consistency during prediction.
 
 ---
+
+## Model Recommendation
+
+Based on evaluation and testing, the **Linear Regression model trained on real price values** is considered the most reliable for this project.
+
+**Reasons:**
+- Produces stable and realistic predictions, even for low-end laptops.  
+- Simple and interpretable.  
+- Avoids the extreme high predictions that Random Forest sometimes gives for rare feature combinations.  
+
+The **Random Forest Regressor** is retained as a secondary model, but it can overestimate prices for rare or low-frequency specifications and is less reliable for extreme low-end laptops.
