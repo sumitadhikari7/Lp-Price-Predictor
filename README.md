@@ -95,3 +95,14 @@ Most laptops fall between €600–€1500, making extreme low-end predictions d
 
 ---
 
+## Preprocessing Steps
+
+- Merged low-frequency companies into `"Others"`.
+- Merged OS variants:
+  - Windows 10 + Windows 10 S
+  - macOS + Mac OS X
+- Applied One-Hot Encoding (without dropping first column).
+- Calculated `ppi` (pixels per inch) from resolution and screen size.
+- Saved `model_columns.pkl` to ensure feature consistency during prediction.
+
+---
