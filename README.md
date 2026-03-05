@@ -31,7 +31,7 @@ We built and evaluated **two regression models**:
 
 ---
 
-### Linear Regression (Log-Transformed Target)
+### 1. Linear Regression (Log-Transformed Target)
 
 **Approach:**
 - Applied `log(Price_euros)` during training.
@@ -55,6 +55,31 @@ We built and evaluated **two regression models**:
 **Limitations:**
 - May underperform on highly nonlinear relationships.
 - Less accurate for very complex feature interactions.
+
+---
+
+### 2. Random Forest Regressor
+
+**Approach:**
+- Trained directly on real price values.
+- Used tuned parameters:
+  - `n_estimators`
+  - `max_depth`
+  - `min_samples_leaf`
+
+**Why Random Forest?**
+- Captures nonlinear relationships.
+- Handles categorical one-hot features well.
+- Robust to noise and feature interactions.
+
+**Strengths:**
+- Better performance on typical mid-range laptops.
+- Handles complex patterns automatically.
+
+**Limitations:**
+- Poor extrapolation on rare/low-frequency specs.
+- Biased toward dense price regions in dataset.
+- Can predict unrealistically high prices for rare combinations.
 
 ---
 
