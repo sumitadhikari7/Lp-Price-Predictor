@@ -83,3 +83,15 @@ We built and evaluated **two regression models**:
 
 ---
 
+## Dataset Price Distribution
+
+- Minimum: €174  
+- 25th percentile: €599  
+- Median: €977  
+- 75th percentile: €1487  
+- Maximum: €6099  
+
+Most laptops fall between €600–€1500, making extreme low-end predictions difficult without log transformation.
+
+---
+
