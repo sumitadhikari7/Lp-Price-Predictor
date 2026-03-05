@@ -30,3 +30,31 @@ The goal is to predict `Price_euros` from these features.
 We built and evaluated **two regression models**:
 
 ---
+
+### Linear Regression (Log-Transformed Target)
+
+**Approach:**
+- Applied `log(Price_euros)` during training.
+- Predicted in log space.
+- Used `exp()` to convert predictions back to real price.
+
+**Why log transform?**
+- Price distribution is heavily skewed.
+- Log transformation stabilizes variance.
+- Reduces extreme prediction errors.
+- Prevents negative price outputs.
+
+**Post-processing:**
+- A minimum boundary (e.g., €100 or dataset minimum €174) is applied to prevent unrealistic low predictions.
+
+**Strengths:**
+- Simple and interpretable.
+- Handles skewed price distribution well.
+- More stable for extreme low-end specs.
+
+**Limitations:**
+- May underperform on highly nonlinear relationships.
+- Less accurate for very complex feature interactions.
+
+---
+
