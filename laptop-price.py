@@ -46,7 +46,17 @@ choose_option("Gpu_Brand")
 # Prediction
 prediction_linear = model_lr.predict(data)[0]
 prediction_real = max(np.exp(prediction_linear), 100)
-print(f"\nPredicted Laptop Price (Linear Regression): €{prediction_real:.2f}")
 
 prediction_rf = model_rf.predict(data)[0]
-print(f"\nPredicted Laptop Price (Random Forest): €{prediction_rf:.2f}")
+
+# Hybrid selection
+if prediction_real < 2300:
+    final_price = prediction_real
+    model_used = "Linear Regression"
+else:
+    final_price = prediction_rf
+    model_used = "Random Forest"
+
+print(pd.DataFrame(data, columns=model_columns))
+
+print(f"\nFinal Predicted Laptop Price: €{final_price:.2f} ({model_used})")
