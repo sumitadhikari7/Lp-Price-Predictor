@@ -3,7 +3,9 @@ import pandas as pd
 from joblib import load
 
 # Load the trained model and columns
-model = load("laptop_price_predictor_lr.pkl")
+model_lr = load("laptop_price_predictor_lr.pkl")
+model_rf = load("laptop_price_predictor_rf.pkl")
+
 model_columns = load("model-columns.pkl")
 
 # Initialize input dataframe with 0s
@@ -42,5 +44,9 @@ choose_option("Cpu_Brand")
 choose_option("Gpu_Brand")
 
 # Prediction
-prediction = model.predict(data)[0]
-print(f"\nPredicted Laptop Price: €{prediction:.2f}")
+prediction_linear = model_lr.predict(data)[0]
+prediction_real = max(np.exp(prediction_linear), 100)
+print(f"\nPredicted Laptop Price (Linear Regression): €{prediction_real:.2f}")
+
+prediction_rf = model_rf.predict(data)[0]
+print(f"\nPredicted Laptop Price (Random Forest): €{prediction_rf:.2f}")
