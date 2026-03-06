@@ -126,3 +126,16 @@ Based on evaluation and testing, the **Linear Regression model trained on real p
 - Avoids the extreme high predictions that Random Forest sometimes gives for rare feature combinations.  
 
 The **Random Forest Regressor** is retained as a secondary model, but it can overestimate prices for rare or low-frequency specifications and is less reliable for extreme low-end laptops.
+
+---
+
+## Conclusion
+
+Two different modeling strategies were implemented:
+
+- A statistically stable log-linear model.
+- A nonlinear ensemble model for better generalization.
+
+This allows experimentation and comparison between bias-variance tradeoffs in real-world price prediction.
+
+---
