@@ -107,6 +107,15 @@ Most laptops fall between €600–€1500, making extreme low-end predictions d
 
 ---
 
+## Final Decision
+
+- **Random Forest** performs better for general mid-range predictions.
+- **Linear Regression (Log Transfored)** is more stable for extreme low-end predictions.
+
+Both models are included in the project for comparison and experimentation.
+
+---
+
 ## Model Recommendation
 
 Based on evaluation and testing, the **Linear Regression model trained on real price values** is considered the most reliable for this project.
