@@ -3,6 +3,8 @@
 import math
 import re
 
+import altair as alt
+import numpy as np
 import pandas as pd
 import streamlit as st
 from threadpoolctl import threadpool_limits
@@ -142,6 +144,29 @@ def laptop_form(listings):
     return specs
 
 
+def comparison_chart(prices, estimate):
+    domain = [0, max(prices.max(), estimate) * 1.05]
+    counts, edges = np.histogram(prices, bins=16, range=tuple(domain))
+    bins = pd.DataFrame({"Start": edges[:-1], "End": edges[1:], "Listings": counts})
+    histogram = alt.Chart(bins).mark_bar(
+        color="#385873", cornerRadiusTopLeft=3, cornerRadiusTopRight=3
+    ).encode(
+        x=alt.X("Start:Q", title="Listing price (€)", scale=alt.Scale(domain=domain)),
+        x2="End:Q",
+        y=alt.Y("Listings:Q", scale=alt.Scale(domain=[0, counts.max() * 1.08])),
+        y2=alt.datum(0),
+        tooltip=[
+            alt.Tooltip("Start:Q", title="From (€)", format=",.0f"),
+            alt.Tooltip("End:Q", title="To (€)", format=",.0f"),
+            alt.Tooltip("Listings:Q"),
+        ],
+    )
+    marker = alt.Chart(pd.DataFrame({"Estimate": [estimate]})).mark_rule(
+        color=ACCENT, strokeWidth=2,
+    ).encode(x="Estimate:Q", tooltip=alt.Tooltip("Estimate:Q", title="Your estimate (€)", format=",.2f"))
+    return (histogram + marker).properties(height=180)
+
+
 def render_prediction(listings, predictor):
     form_column, result_column = st.columns([1.32, 1], gap="large")
     with form_column:
@@ -156,10 +181,19 @@ def render_prediction(listings, predictor):
     specs = st.session_state.get("submitted_specs", DEFAULT_SPECS)
     record = prepare_laptops(pd.DataFrame([specs]))
     estimate = predictor.predict(record)[0]
+    comparable = listings.loc[listings["TypeName"].eq(specs["TypeName"]), PRICE_COLUMN]
     with result_column, st.container(border=True, key="estimate"):
         st.metric("Estimated price", f"€{estimate:,.0f}")
         st.text(f'{specs["Company"]} {specs["Product"]}')
         st.caption(f'{specs["Ram"].removesuffix("GB")} GB RAM · {specs["Inches"]:g}″ display · {specs["Memory"]}')
+        st.divider()
+        st.markdown("**Prices for this laptop type**")
+        st.caption(
+            f'{len(comparable):,} listings in the {specs["TypeName"].lower()} category. '
+            "The mint line marks your estimate."
+        )
+        st.altair_chart(comparison_chart(comparable, estimate), width="stretch")
+        st.caption(f"Median listing price for this type · €{comparable.median():,.0f}")
 
 
 def main():
