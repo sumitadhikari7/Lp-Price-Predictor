@@ -3,7 +3,9 @@ import pandas as pd
 from joblib import load
 
 # Load the trained model and columns
-model = load("laptop_price_predictor_lr.pkl")
+model_lr = load("laptop_price_predictor_lr.pkl")
+model_rf = load("laptop_price_predictor_rf.pkl")
+
 model_columns = load("model-columns.pkl")
 
 # Initialize DataFrame with zeros and correct numeric types
@@ -35,10 +37,12 @@ set_dummy("Cpu_Brand", "intel core i5")
 set_dummy("Gpu_Brand", "Intel")
 
 # --- Prediction ---
-prediction = model.predict(data)[0]
+prediction = model_lr.predict(data)[0]
 prediction_real = max(np.exp(prediction), 100)
 print(f"Predicted Laptop Price for dummy specs: €{prediction_real:.2f}")
 
+prediction_rf = model_rf.predict(data)[0]
+print(f"\nPrediction using Random Forest: {prediction_rf}")
 
 df = pd.read_csv("/home/sumit/Documents/Github/Lp-Price-Predictor/Laptop-Price-Preprocessed.csv")
 print(df['Price_euros'].describe())
