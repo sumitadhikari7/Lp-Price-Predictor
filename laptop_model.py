@@ -4,12 +4,23 @@ from pathlib import Path
 
 import numpy as np
 import pandas as pd
+from sklearn.compose import ColumnTransformer, TransformedTargetRegressor
+from sklearn.ensemble import HistGradientBoostingRegressor, RandomForestRegressor
+from sklearn.linear_model import LinearRegression
+from sklearn.metrics import mean_absolute_error, r2_score, root_mean_squared_error
 from sklearn.model_selection import GroupShuffleSplit
-
+from sklearn.pipeline import make_pipeline
+from sklearn.preprocessing import StandardScaler
 
 DATA_DIR = Path(__file__).resolve().parent
 PRICE_COLUMN = "Price_euros"
 RANDOM_STATE = 42
+LINEAR = "Log-linear baseline"
+FOREST = "Random forest baseline"
+BOOSTED = "Gradient boosting"
+
+# Selected by the grouped cross-validation in model-train.ipynb.
+BOOSTED_SETTINGS = {"max_iter": 350, "max_leaf_nodes": 12, "l2_regularization": 8.0}
 
 RESOLUTION_PATTERN = r"(\d+)\s*x\s*(\d+)"
 STORAGE_PATTERN = (
@@ -92,3 +103,46 @@ def grouped_holdout(listings):
     split = GroupShuffleSplit(n_splits=1, test_size=0.20, random_state=RANDOM_STATE)
     train_rows, test_rows = next(split.split(listings, groups=groups))
     return groups, train_rows, test_rows
+
+
+def make_baselines():
+    scale_columns = ["Ram", "Weight", "SSD", "HDD", "Inches", "ppi", "X_res", "Y_res"]
+    scale = ColumnTransformer([("numeric", StandardScaler(), scale_columns)], remainder="passthrough")
+    return {
+        LINEAR: TransformedTargetRegressor(
+            regressor=make_pipeline(scale, LinearRegression()),
+            func=np.log,
+            inverse_func=np.exp,
+        ),
+        FOREST: RandomForestRegressor(
+            n_estimators=250, max_depth=12, random_state=RANDOM_STATE, n_jobs=2
+        ),
+    }
+
+
+def make_boosted_model():
+    return TransformedTargetRegressor(
+        regressor=HistGradientBoostingRegressor(
+            categorical_features="from_dtype",
+            learning_rate=0.06,
+            early_stopping=False,
+            random_state=RANDOM_STATE,
+            **BOOSTED_SETTINGS,
+        ),
+        func=np.log,
+        inverse_func=np.exp,
+    )
+
+
+def score_predictions(prices, predictions):
+    return pd.DataFrame.from_dict(
+        {
+            name: {
+                "MAE (€)": mean_absolute_error(prices, predicted),
+                "RMSE (€)": root_mean_squared_error(prices, predicted),
+                "R²": r2_score(prices, predicted),
+            }
+            for name, predicted in predictions.items()
+        },
+        orient="index",
+    ).sort_values("MAE (€)")
