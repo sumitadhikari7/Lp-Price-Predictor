@@ -12,28 +12,27 @@ numeric_cols = ['Inches', 'Weight', 'ppi', 'SSD', 'HDD', 'Ram', 'Touchscreen', '
 data[numeric_cols] = data[numeric_cols].astype(float)
 
 # --- Dummy / Test Data (worst specs) ---
-data.at[0, 'Inches'] = 10.2
-data.at[0, 'Ram'] = 2
-data.at[0, 'Weight'] = 1.2
-data.at[0, 'SSD'] = 32
+data.at[0, 'Inches'] = 15.6
+data.at[0, 'Ram'] = 8
+data.at[0, 'Weight'] = 2.2
+data.at[0, 'SSD'] = 256
 data.at[0, 'HDD'] = 0
-data.at[0, 'Touchscreen'] = 0
-data.at[0, 'Ips'] = 0
-data.at[0, 'X_res'] = 1366
-data.at[0, 'Y_res'] = 768
+data.at[0, 'Touchscreen'] = 1
+data.at[0, 'Ips'] = 1
+data.at[0, 'X_res'] = 1920
+data.at[0, 'Y_res'] = 1080
 data.at[0, 'ppi'] = np.sqrt(data.at[0,'X_res']**2 + data.at[0,'Y_res']**2)/data.at[0,'Inches']
-
 # --- Set categorical dummy values ---
 def set_dummy(prefix, value):
     col_name = f"{prefix}_{value}"
     if col_name in model_columns:
         data.at[0, col_name] = 1
 
-set_dummy("Company", "Others")        # lowest frequency / cheap brand
-set_dummy("TypeName", "Netbook")      # small, cheap form factor
-set_dummy("OpSys", "Linux")           # cheap / free OS
-set_dummy("Cpu_Brand", "intel core i3") # low-end CPU
-set_dummy("Gpu_Brand", "Intel")       # integrated GPU
+set_dummy("Company", "Acer")
+set_dummy("TypeName", "Gaming")
+set_dummy("OpSys", "Windows 10")
+set_dummy("Cpu_Brand", "intel core i5")
+set_dummy("Gpu_Brand", "Intel")
 
 # --- Prediction ---
 prediction = model.predict(data)[0]
