@@ -7,15 +7,21 @@ import altair as alt
 import numpy as np
 import pandas as pd
 import streamlit as st
+from sklearn.base import clone
 from threadpoolctl import threadpool_limits
 
 from laptop_model import (
+    BOOSTED,
     PRICE_COLUMN,
     RESOLUTION_PATTERN,
     STORAGE_PATTERN,
+    grouped_holdout,
+    load_legacy_features,
     load_listings,
+    make_baselines,
     make_boosted_model,
     prepare_laptops,
+    score_predictions,
 )
 
 ACCENT = "#6DEBD0"
@@ -34,13 +40,32 @@ DEFAULT_SPECS = {
 }
 
 
-@st.cache_resource(show_spinner="Training the price model…")
-def load_predictor():
+@st.cache_resource(show_spinner="Training the price model and comparing the baselines…")
+def load_dashboard():
     listings = load_listings()
+    prices = listings[PRICE_COLUMN]
     features = prepare_laptops(listings)
+    legacy_features = load_legacy_features(listings)
+    groups, train, test = grouped_holdout(listings)
+
     with threadpool_limits(limits=2):
-        predictor = make_boosted_model().fit(features, listings[PRICE_COLUMN])
-    return listings, predictor
+        boosted = make_boosted_model().fit(features.iloc[train], prices.iloc[train])
+        predictions = {BOOSTED: boosted.predict(features.iloc[test])}
+        for name, baseline in make_baselines().items():
+            baseline.fit(legacy_features.iloc[train], prices.iloc[train])
+            predictions[name] = baseline.predict(legacy_features.iloc[test])
+        predictor = clone(boosted).fit(features, prices)
+
+    scores = score_predictions(prices.iloc[test], predictions)
+    holdout = listings.iloc[test]
+    evaluation = pd.DataFrame(
+        {
+            "Laptop": holdout["Company"] + " " + holdout["Product"],
+            "Actual (€)": prices.iloc[test],
+            "Predicted (€)": predictions[BOOSTED],
+        }
+    )
+    return listings, predictor, scores, evaluation, groups.iloc[test].nunique()
 
 
 def spec_select(label, options, default, *, help=None):
@@ -167,6 +192,25 @@ def comparison_chart(prices, estimate):
     return (histogram + marker).properties(height=180)
 
 
+def evaluation_chart(evaluation):
+    maximum = evaluation[["Actual (€)", "Predicted (€)"]].max().max() * 1.04
+    scale = alt.Scale(domain=[0, maximum])
+    diagonal = alt.Chart(pd.DataFrame({"Actual (€)": [0, maximum], "Predicted (€)": [0, maximum]}))
+    diagonal = diagonal.mark_line(color="#8DA8BB", strokeDash=[5, 5]).encode(
+        x="Actual (€):Q", y="Predicted (€):Q"
+    )
+    points = alt.Chart(evaluation).mark_circle(color=ACCENT, opacity=0.64, size=52).encode(
+        x=alt.X("Actual (€):Q", title="Actual price (€)", scale=scale),
+        y=alt.Y("Predicted (€):Q", title="Predicted price (€)", scale=scale),
+        tooltip=[
+            alt.Tooltip("Laptop:N"),
+            alt.Tooltip("Actual (€):Q", format=",.2f"),
+            alt.Tooltip("Predicted (€):Q", format=",.2f"),
+        ],
+    )
+    return (diagonal + points).properties(height=320).interactive()
+
+
 def render_prediction(listings, predictor):
     form_column, result_column = st.columns([1.32, 1], gap="large")
     with form_column:
@@ -196,12 +240,45 @@ def render_prediction(listings, predictor):
         st.caption(f"Median listing price for this type · €{comparable.median():,.0f}")
 
 
+def render_performance(scores, evaluation, group_count):
+    st.subheader("Holdout results")
+    st.caption(f"{len(evaluation):,} held-out listings across {group_count} laptop models")
+    mae, rmse, r2 = st.columns(3)
+    boosted = scores.loc[BOOSTED]
+    mae.metric("Mean absolute error", f'€{boosted["MAE (€)"]:,.2f}', border=True)
+    rmse.metric("Root mean squared error", f'€{boosted["RMSE (€)"]:,.2f}', border=True)
+    r2.metric("R²", f'{boosted["R²"]:.3f}', border=True)
+
+    chart_column, score_column = st.columns([1.32, 1], gap="large")
+    with chart_column, st.container(border=True):
+        st.markdown("**Actual vs. predicted prices**")
+        st.caption("Each point is a held-out listing. The dashed line represents exact predictions.")
+        st.altair_chart(evaluation_chart(evaluation), width="stretch")
+    with score_column, st.container(border=True):
+        st.markdown("**Model comparison**")
+        st.dataframe(
+            scores.rename_axis("Model").reset_index(),
+            hide_index=True,
+            column_config={
+                "MAE (€)": st.column_config.NumberColumn(format="€%.2f"),
+                "RMSE (€)": st.column_config.NumberColumn(format="€%.2f"),
+                "R²": st.column_config.NumberColumn(format="%.3f"),
+            },
+        )
+        st.caption("The evaluation keeps listings for each laptop model together. Price estimates use a model fitted on all listings.")
+
+
 def main():
     st.set_page_config(page_title="Laptop price predictor", page_icon="💻", layout="wide")
     st.title("Laptop price predictor")
-    st.caption("Estimate a price in euros from laptop specifications.")
+    st.caption("Estimate a price in euros from laptop specifications and see how the model performs.")
 
-    render_prediction(*load_predictor())
+    listings, predictor, scores, evaluation, group_count = load_dashboard()
+    prediction, performance = st.tabs(["Predict price", "Model performance"])
+    with prediction:
+        render_prediction(listings, predictor)
+    with performance:
+        render_performance(scores, evaluation, group_count)
 
 
 if __name__ == "__main__":
