@@ -2,6 +2,18 @@
 
 This project predicts laptop prices based on hardware specifications and brand-related features using Machine Learning models.
 
+
+## Streamlit dashboard
+
+Run from the project directory.
+
+```sh
+python -m pip install -r requirements.txt
+streamlit run app.py
+```
+
+Open the local URL printed by Streamlit. Use **Predict price** to estimate in euros from a laptop's specifications. **Model performance** shows the grouped holdout scores and a comparison with the notebook's baselines. The dashboard trains the predictor from the bundled CSVs on first load and caches it while Streamlit is running.
+
 ---
 
 ## Project Overview
