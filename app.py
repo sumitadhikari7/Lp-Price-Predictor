@@ -270,6 +270,25 @@ def render_performance(scores, evaluation, group_count):
 
 def main():
     st.set_page_config(page_title="Laptop price predictor", page_icon="💻", layout="wide")
+    st.html("""
+        <style>
+        .block-container {max-width: 1200px; padding: 2.75rem 2.5rem 3rem;}
+        [data-testid="stFormSubmitButton"] button {color: #10222a; font-weight: 650;}
+        .st-key-estimate {
+            background: radial-gradient(ellipse at right top, #1b3a3e 0%, #13212e 63%);
+            border-color: #35545c;
+        }
+        .st-key-estimate [data-testid="stMetricValue"] {
+            color: #6debd0;
+            font-size: clamp(2.6rem, 5vw, 4rem);
+            font-weight: 650;
+            letter-spacing: -0.06em;
+        }
+        @media (max-width: 650px) {
+            .block-container {padding: 1.5rem 1rem 2rem;}
+        }
+        </style>
+    """)
     st.title("Laptop price predictor")
     st.caption("Estimate a price in euros from laptop specifications and see how the model performs.")
 
